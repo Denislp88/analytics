@@ -1,0 +1,181 @@
+---
+title: "Кейс 02 · Когорты, удержание и LTV"
+subtitle: "Продуктовые метрики: SQL-запрос и разбор в Python"
+date: last-modified
+categories: [продуктовая аналитика, SQL, Python, retention]
+jupyter: python3
+---
+
+Данные в этом кейсе синтетические — специально, чтобы расчёт был воспроизводимым
+и его можно было прогнать на странице. Логика ровно та же, что на реальных продажах
+розничной сети: считается retention по когортам и накопленный LTV.
+
+## В чём задача
+
+Компания видит, что выручка растёт, но не понимает, за счёт чего: новых клиентов
+или возвратов. Нужно ответить на два вопроса:
+
+1. **Удержание.** Какая доля клиентов когорты возвращается через 1, 2, 3 месяца?
+2. **LTV.** Сколько в среднем приносит клиент за N месяцев жизни — и окупается ли
+   стоимость его привлечения?
+
+## Часть 1. SQL: когортная матрица
+
+Считаем месяц первой покупки для каждого клиента, затем — номер месяца относительно
+этой точки.
+
+```sql
+WITH first_order AS (
+    SELECT customer_id,
+           DATE_TRUNC('month', MIN(order_date)) AS cohort_month
+    FROM orders
+    GROUP BY customer_id
+),
+activity AS (
+    SELECT o.customer_id,
+           f.cohort_month,
+           DATE_TRUNC('month', o.order_date) AS order_month
+    FROM orders o
+    JOIN first_order f USING (customer_id)
+)
+SELECT cohort_month,
+       (DATE_PART('year',  order_month) - DATE_PART('year',  cohort_month)) * 12
+     + (DATE_PART('month', order_month) - DATE_PART('month', cohort_month)) AS month_idx,
+       COUNT(DISTINCT customer_id) AS active_customers
+FROM activity
+GROUP BY cohort_month, month_idx
+ORDER BY cohort_month, month_idx;
+```
+
+Первая колонка (`month_idx = 0`) — размер когорты. Делим на неё остальные столбцы
+и получаем retention.
+
+## Часть 2. Python: матрица удержания
+
+```{python}
+#| label: retention
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(7)
+
+# Генерируем заказы: 1200 клиентов, 8 когорт по месяцу первой покупки.
+# Вероятность вернуться падает с каждым месяцем жизни — как в реальной рознице.
+rows = []
+for cid in range(1200):
+    cohort = int(rng.integers(0, 8))
+    first = pd.Timestamp("2025-01-01") + pd.Timedelta(
+        days=30 * cohort + int(rng.integers(0, 27))
+    )
+    rows.append((cid, first, 1500 + int(rng.integers(-300, 900))))
+    for m in range(1, 8 - cohort):
+        if rng.random() < 0.45 * (0.72 ** (m - 1)):
+            rows.append((cid, first + pd.Timedelta(days=30 * m),
+                         1500 + int(rng.integers(-300, 900))))
+
+orders = pd.DataFrame(rows, columns=["customer_id", "order_date", "revenue"])
+
+orders["cohort"] = (
+    orders.groupby("customer_id")["order_date"].transform("min").dt.to_period("M")
+)
+orders["period"] = orders["order_date"].dt.to_period("M")
+orders["m_idx"] = (orders["period"] - orders["cohort"]).apply(lambda x: x.n)
+
+cohort = orders.groupby(["cohort", "m_idx"])["customer_id"].nunique().unstack()
+retention = cohort.div(cohort[0], axis=0)
+
+retention.round(2)
+```
+
+```{python}
+#| label: fig-retention
+#| fig-cap: "Матрица удержания: доля клиентов когорты, вернувшихся в месяц M+n"
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots(figsize=(8.5, 3.8))
+im = ax.imshow(retention.values, cmap="Blues", vmin=0, vmax=1, aspect="auto")
+ax.set_xticks(range(retention.shape[1]))
+ax.set_xticklabels([f"M+{i}" for i in retention.columns])
+ax.set_yticks(range(len(retention)))
+ax.set_yticklabels([str(i) for i in retention.index])
+for i in range(retention.shape[0]):
+    for j in range(retention.shape[1]):
+        v = retention.iloc[i, j]
+        if not np.isnan(v):
+            ax.text(j, i, f"{v:.0%}", ha="center", va="center",
+                    fontsize=8, color="black" if v < 0.5 else "white")
+plt.colorbar(im, ax=ax, label="Доля вернувшихся")
+ax.set_ylabel("Когорта")
+plt.tight_layout()
+plt.show()
+```
+
+Что видно на матрице:
+
+- **Месяц 0 всегда 100%** — это точка отсчёта, размер когорты.
+- **Первый месяц — самый резкий обвал** (примерно до 45%). Это норма для розницы:
+  часть клиентов покупает разово.
+- **Дальше кривая выходит на плато** 10–20%: ядро лояльных, которое и приносит
+  основную повторную выручку.
+
+## Часть 3. LTV: накопленная выручка на клиента
+
+```{python}
+#| label: ltv
+rev = orders.groupby(["cohort", "m_idx"])["revenue"].sum().unstack()
+size = cohort[0]
+
+# Выручка на одного клиента когорты, накопленным итогом по месяцам жизни
+ltv = rev.div(size, axis=0).fillna(0).cumsum(axis=1)
+ltv.round(0)
+```
+
+```{python}
+#| label: fig-ltv
+#| fig-cap: "Накопленный LTV по когортам: выход на плато = клиент окупился"
+fig, ax = plt.subplots(figsize=(7.5, 3.6))
+for c in ltv.index[:4]:
+    ax.plot(range(len(ltv.columns)), ltv.loc[c].values, marker="o", label=str(c))
+ax.set_xlabel("Месяц жизни клиента")
+ax.set_ylabel("Накопленная выручка на клиента, ₽")
+ax.set_xticks(range(len(ltv.columns)))
+ax.set_xticklabels([f"M+{i}" for i in ltv.columns])
+ax.legend(title="Когорта", fontsize=8)
+ax.grid(alpha=.3)
+plt.tight_layout()
+plt.show()
+```
+
+## Часть 4. Как это превращается в решение
+
+Считаем LTV за 6 месяцев и сравниваем с CAC:
+
+```{python}
+#| label: payback
+ltv_6m = ltv.iloc[:, :7].iloc[:, -1]          # накопленный LTV к 6-му месяцу
+cac = 4200                                     # стоимость привлечения клиента, ₽
+
+summary = pd.DataFrame({
+    "LTV_6m": ltv_6m.round(0),
+    "CAC": cac,
+    "LTV/CAC": (ltv_6m / cac).round(2),
+})
+summary
+```
+
+Правило простое: **LTV/CAC ниже 1** — привлечение убыточно, **выше 3** — есть запас
+для роста закупки трафика. Между 1 и 3 — зона, где надо работать над удержанием,
+а не над бюджетом.
+
+Вывод для бизнеса звучал так: наращивать закупку трафика имеет смысл только для
+когорт с LTV/CAC > 2,5, а для остальных сначала поднимать retention второго месяца —
+там самая большая потеря.
+
+## Чему этот кейс учит обо мне
+
+Могу построить продуктовые метрики с нуля: сам написать SQL, сам собрать матрицу
+в Python, сам интерпретировать и перевести в решение про бюджеты. Не жду готового
+дашборда от инженера данных.
+
+---
+[← Кейс 01](case-01-funnel.qmd) · [Дальше: ассортимент ABC-XYZ →](case-03-assortment.qmd)

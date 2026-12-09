@@ -1,0 +1,149 @@
+---
+title: "Кейс 03 · Ассортимент: ABC-XYZ анализ"
+subtitle: "Что тянет выручку, что лежит на складе, что закупать первым"
+date: last-modified
+categories: [продуктовая аналитика, Python, retail, ассортимент]
+jupyter: python3
+---
+
+Этот кейс — про продуктовую аналитику в ритейле: товар здесь и есть продукт.
+Данные синтетические (60 SKU × 12 недель), код исполняется прямо на странице.
+На реальных данных логика та же — я делал её для розничной сети через 1С:ERP.
+
+## Зачем это нужно
+
+В ассортименте из сотен SKU действует правило Парето: примерно 20% позиций
+дают 80% выручки. Но выручка — не единственный критерий. Второй вопрос:
+**насколько стабилен спрос** по этой позиции. Товар может давать много денег
+и при этом прыгать из недели в неделю — тогда закупать его «впрок» опасно.
+
+ABC раскладывает SKU по вкладу в выручку, XYZ — по стабильности спроса
+(коэффициент вариации). Пересечение даёт девять групп с разной стратегией.
+
+## Код
+
+```{python}
+#| label: setup
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(3)
+
+n_sku, n_weeks = 60, 12
+skus = [f"SKU-{i:03d}" for i in range(1, n_sku + 1)]
+
+# Продажи по неделям: у каждого SKU свой средний спрос (лямбда пуассона)
+lam = rng.lognormal(2.3, 0.9, n_sku)
+weekly = pd.DataFrame(
+    rng.poisson(lam[:, None], (n_sku, n_weeks)),
+    index=skus,
+    columns=[f"W{i+1}" for i in range(n_weeks)],
+)
+price = rng.integers(300, 9000, n_sku)
+
+df = pd.DataFrame({
+    "qty": weekly.sum(axis=1),
+    "revenue": weekly.sum(axis=1) * price,
+    "cv": weekly.std(axis=1) / weekly.mean(axis=1),   # коэффициент вариации
+})
+
+df["share"] = df["revenue"] / df["revenue"].sum()
+df = df.sort_values("revenue", ascending=False)
+df["cum_share"] = df["share"].cumsum()
+
+# ABC: A — до 80% накопленной выручки, B — до 95%, остальное C
+df["ABC"] = np.where(df["cum_share"] <= 0.80, "A",
+             np.where(df["cum_share"] <= 0.95, "B", "C"))
+
+# XYZ: X — стабильный спрос (CV < 10%), Y — колеблющийся (до 25%), Z — нестабильный
+df["XYZ"] = np.where(df["cv"] < 0.10, "X",
+             np.where(df["cv"] <= 0.25, "Y", "Z"))
+
+df[["qty", "revenue", "cv", "cum_share", "ABC", "XYZ"]].head(10).round(2)
+```
+
+```{python}
+#| label: fig-pareto
+#| fig-cap: "Кривая Парето: доля SKU формирует 80% выручки"
+fig, ax = plt.subplots(figsize=(8, 3.6))
+ax.bar(range(len(df)), df["share"].values, color="#93c5fd")
+ax.set_ylabel("Доля выручки SKU")
+ax.set_xlabel("SKU, отсортированы по убыванию выручки")
+ax.set_xticks([])
+
+ax2 = ax.twinx()
+ax2.plot(range(len(df)), df["cum_share"].values, color="#dc2626", lw=2)
+ax2.axhline(0.80, linestyle="--", color="gray", lw=1)
+ax2.text(len(df)*0.02, 0.82, "80% выручки", color="gray", fontsize=8)
+ax2.set_ylabel("Накопленная доля")
+ax2.set_ylim(0, 1.05)
+plt.tight_layout()
+plt.show()
+```
+
+```{python}
+#| label: fig-abcxyz
+#| fig-cap: "Матрица ABC × XYZ: сколько SKU в каждой группе"
+matrix = (
+    pd.crosstab(df["ABC"], df["XYZ"])
+      .reindex(index=["A", "B", "C"], columns=["X", "Y", "Z"])
+      .fillna(0).astype(int)
+)
+
+fig, ax = plt.subplots(figsize=(5.6, 3.2))
+im = ax.imshow(matrix.values, cmap="YlOrRd")
+ax.set_xticks(range(3))
+ax.set_xticklabels(["X · стабильный", "Y · колеблется", "Z · нестабильный"], fontsize=8)
+ax.set_yticks(range(3))
+ax.set_yticklabels(["A · 80% выручки", "B · до 95%", "C · хвост"], fontsize=8)
+for i in range(3):
+    for j in range(3):
+        ax.text(j, i, str(matrix.values[i, j]), ha="center", va="center",
+                fontsize=12, fontweight="bold")
+ax.set_title("ABC × XYZ, количество SKU")
+plt.tight_layout()
+plt.show()
+
+matrix
+```
+
+```{python}
+#| label: share-by-group
+#| fig-cap: "Сколько выручки приносит каждая группа ABC"
+by_abc = df.groupby("ABC").agg(
+    sku=("revenue", "size"),
+    revenue=("revenue", "sum"),
+    avg_cv=("cv", "mean"),
+)
+by_abc["revenue_share"] = (by_abc["revenue"] / by_abc["revenue"].sum()).round(3)
+by_abc.round(2)
+```
+
+## Как это читается на практике
+
+| Группа | Что это | Что делать |
+|---|---|---|
+| **AX** | Много денег, стабильный спрос | Держать в наличии всегда, следить за остатками, не рисковать дефицитом |
+| **AY** | Много денег, спрос колеблется | Страховой запас, закупка по тренду, промо в провальные недели |
+| **AZ** | Много денег, но непредсказуемо | Закупать под заказ или малыми партиями, не замораживать склад |
+| **CX, CY** | Мало денег, но закупаются стабильно | Держать минимальный запас, выводить постепенно |
+| **CZ** | Хвост с рваным спросом | Кандидаты на вывод из ассортимента, место занимает, денег не даёт |
+
+## Результат в реальной работе
+
+На данных розничной сети этот разбор использовался для двух решений:
+
+1. **Отбор SKU в акцию.** В промо шли позиции из A и B с приемлемой маржой —
+   не «что плохо продаётся», а «что даст объём и не убьёт маржу».
+2. **Разгрузка склада.** Позиции CZ с непредсказуемым спросом перестали закупаться
+   впрок: деньги, замороженные в неликвиде, вернулись в оборот.
+
+## Чему этот кейс учит обо мне
+
+Я умею смотреть на товар как на продукт: не «сколько продали», а «сколько принёс,
+насколько предсказуем, что с ним делать дальше». Это ровно та оптика, которую
+ищут в продуктовой аналитике.
+
+---
+[← Кейс 02](case-02-retention.qmd) · [Дальше: A/B-тест →](case-04-abtest.qmd)
