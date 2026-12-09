@@ -1,0 +1,15 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "Портфолио аналитика"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Главная
+      - href: about.qmd
+        text: Обо мне
+    right:
+      - icon: github
+        href: https://github.com/DenisP88
