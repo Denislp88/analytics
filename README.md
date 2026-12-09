@@ -1,5 +1,1 @@
 
-
-  message: false
-
-lang: ru
