@@ -4,6 +4,7 @@ project:
 
 website:
   title: "Портфолио аналитика"
+  site-url: "https://denislp88.github.io/analytics"
   navbar:
     left:
       - href: index.qmd
@@ -12,4 +13,10 @@ website:
         text: Обо мне
     right:
       - icon: github
-        href: https://github.com/DenisP88
+        href: https://github.com/Denislp88
+
+format:
+  html:
+    theme:
+      - cosmo
+      - styles.scss

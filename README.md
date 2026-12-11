@@ -24,8 +24,11 @@
 Push в `main` → Actions ставит Quarto и Python → `quarto render` → папка `_site`
 публикуется на GitHub Pages. Ничего вручную собирать не нужно.
 
-В настройках репозитория: **Settings → Pages → Source = GitHub Actions**.
-Это уже выставлено. Ветку `gh-pages` выбирать не надо.
+В настройках репозитория один раз выставьте:
+**Settings → Pages → Build and deployment → Source = GitHub Actions**.
+Ветку `gh-pages` выбирать не надо — сайт публикуется напрямую из Actions.
+Пока стоит «Deploy from a branch», сайт показывает файлы из корня репозитория,
+а не собранный Quarto-сайт.
 
 ## Загрузка через браузер (без git)
 

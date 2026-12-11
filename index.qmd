@@ -64,37 +64,42 @@ Python, SQL, Power BI, A/B-тесты. 8 лет в digital и retail — изн�
 
 ## Кейсы {#кейсы}
 
-::: {.case-grid}
-
-[::: {.case-card}
-[Кейс 01 · маркетинг]{.kicker}
-### Сквозная аналитика: лиды → прибыль
-Единая модель по 8 каналам и нескольким салонам: от клика до маржинального результата.
-[Power Query · Power BI · Excel]{.stack}
-:::](cases/case-01-funnel.qmd)
-
-[::: {.case-card}
-[Кейс 02 · продукт]{.kicker}
-### Когорты, удержание, LTV
-Retention-матрица и накопленный LTV по когортам: SQL-запрос и разбор в Python.
-[SQL · pandas · matplotlib]{.stack}
-:::](cases/case-02-retention.qmd)
-
-[::: {.case-card}
-[Кейс 03 · ассортимент]{.kicker}
-### ABC-XYZ: что тянет выручку
-Разложение SKU по вкладу в выручку и стабильности спроса, приоритеты для закупки.
-[Python · pandas · numpy]{.stack}
-:::](cases/case-03-assortment.qmd)
-
-[::: {.case-card}
-[Кейс 04 · эксперименты]{.kicker}
-### A/B-тест и мощность выборки
-z-тест для конверсии, доверительный интервал и расчёт размера выборки до запуска.
-[scipy · статистика]{.stack}
-:::](cases/case-04-abtest.qmd)
-
-:::
+```{=html}
+<div class="case-grid">
+  <a href="cases/case-01-funnel.html">
+    <div class="case-card">
+      <span class="kicker">Кейс 01 · маркетинг</span>
+      <h3>Сквозная аналитика: лиды → прибыль</h3>
+      <p>Единая модель по 8 каналам и нескольким салонам: от клика до маржинального результата.</p>
+      <span class="stack">Power Query · Power BI · Excel</span>
+    </div>
+  </a>
+  <a href="cases/case-02-retention.html">
+    <div class="case-card">
+      <span class="kicker">Кейс 02 · продукт</span>
+      <h3>Когорты, удержание, LTV</h3>
+      <p>Retention-матрица и накопленный LTV по когортам: SQL-запрос и разбор в Python.</p>
+      <span class="stack">SQL · pandas · matplotlib</span>
+    </div>
+  </a>
+  <a href="cases/case-03-assortment.html">
+    <div class="case-card">
+      <span class="kicker">Кейс 03 · ассортимент</span>
+      <h3>ABC-XYZ: что тянет выручку</h3>
+      <p>Разложение SKU по вкладу в выручку и стабильности спроса, приоритеты для закупки.</p>
+      <span class="stack">Python · pandas · numpy</span>
+    </div>
+  </a>
+  <a href="cases/case-04-abtest.html">
+    <div class="case-card">
+      <span class="kicker">Кейс 04 · эксперименты</span>
+      <h3>A/B-тест и мощность выборки</h3>
+      <p>z-тест для конверсии, доверительный интервал и расчёт размера выборки до запуска.</p>
+      <span class="stack">scipy · статистика</span>
+    </div>
+  </a>
+</div>
+```
 
 ## Инструменты
 
@@ -120,7 +125,7 @@ z-тест для конверсии, доверительный интерва�
 ::: {.callout-ok}
 **Связаться:** Telegram [@denislekom](https://t.me/denislekom) ·
 почта [denislp@yandex.ru](mailto:denislp@yandex.ru) ·
-GitHub [DenisP88](https://github.com/DenisP88)
+GitHub [Denislp88](https://github.com/Denislp88)
 
 Резюме на hh — [по запросу в Telegram](https://t.me/denislekom). Отвечаю в течение дня.
 :::

@@ -87,5 +87,5 @@ title: "Обо мне"
 
 - Telegram: [@denislekom](https://t.me/denislekom)
 - Почта: [denislp@yandex.ru](mailto:denislp@yandex.ru)
-- GitHub: [DenisP88](https://github.com/DenisP88)
+- GitHub: [Denislp88](https://github.com/Denislp88)
 - Ижевск, работаю удалённо · готов к командировкам
