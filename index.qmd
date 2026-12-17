@@ -98,6 +98,7 @@ Python, SQL, Power BI, A/B-тесты. 8 лет в digital и retail — изн�
       <span class="stack">scipy · статистика</span>
     </div>
   </a>
+</div>
 ```
 
 ## Инструменты
