@@ -99,6 +99,15 @@ Python, SQL, Power BI, A/B-тесты. 8 лет в digital и retail — изн�
     </div>
   </a>
 </div>
+ <a href="cases/case-05-retail-abtest.html">
+    <div class="case-card">
+      <span class="kicker">Кейс 05 · дашборд</span>
+      <h3>A/B-тест и мощность выборки</h3>
+      <p>z-тест для конверсии, доверительный интервал и расчёт размера выборки до запуска.</p>
+      <span class="stack">scipy · статистика</span>
+    </div>
+  </a>
+</div>
 ```
 
 ## Инструменты
