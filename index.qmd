@@ -98,22 +98,6 @@ Python, SQL, Power BI, A/B-тесты. 8 лет в digital и retail — изн�
       <span class="stack">scipy · статистика</span>
     </div>
   </a>
-  <a href="cases/case-03-assortment.html">
-    <div class="case-card">
-      <span class="kicker">Кейс 03 · ассортимент</span>
-      <h3>ABC-XYZ: что тянет выручку</h3>
-      <p>Разложение SKU по вкладу в выручку и стабильности спроса, приоритеты для закупки.</p>
-      <span class="stack">Python · pandas · numpy</span>
-    </div>
-  </a>
-  <a href="cases/case-04-abtest.html">
-    <div class="case-card">
-      <span class="kicker">Кейс 04 · эксперименты</span>
-      <h3>A/B-тест и мощность выборки</h3>
-      <p>z-тест для конверсии, доверительный интервал и расчёт размера выборки до запуска.</p>
-      <span class="stack">scipy · статистика</span>
-    </div>
-  </a>
 </div>
 ```
 
