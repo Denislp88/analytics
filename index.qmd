@@ -98,7 +98,6 @@ Python, SQL, Power BI, A/B-тесты. 8 лет в digital и retail — изн�
       <span class="stack">scipy · статистика</span>
     </div>
   </a>
-</div>
  <a href="cases/case-05-retail-abtest.html">
     <div class="case-card">
       <span class="kicker">Кейс 05 · дашборд</span>
