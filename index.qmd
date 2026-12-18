@@ -106,6 +106,14 @@ Python, SQL, Power BI, A/B-тесты. 8 лет в digital и retail — изн�
       <span class="stack">HTML · JavaScript · CSV · BI</span>
     </div>
   </a>
+  <a href="cases/case-06-tinvest-report.html">
+    <div class="case-card">
+      <span class="kicker">Кейс 06 · финансы и API</span>
+      <h3>Отчёт по портфелю Т-Инвестиций</h3>
+      <p>Купоны, НДФЛ и комиссии из официального API брокера: read-only токен, расчёты в браузере, экспорт в txt/json.</p>
+      <span class="stack">REST API · HTML · Qwen-агент</span>
+    </div>
+  </a>
 </div>
 ```
 

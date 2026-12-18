@@ -16,6 +16,8 @@
 | `cases/case-02-retention.qmd` | когорты, retention, LTV (SQL + Python) |
 | `cases/case-03-assortment.qmd` | ABC-XYZ ассортимент (Python) |
 | `cases/case-04-abtest.qmd` | A/B-тест и мощность выборки (Python) |
+| `cases/case-05-retail-bi.qmd` | BI-панель сети магазинов: один HTML и автопроверка качества данных |
+| `cases/case-06-tinvest-report.qmd` | отчёт по портфелю Т-Инвестиций через read-only API (Qwen-агент) |
 | `requirements.txt` | Python-пакеты для сборки |
 | `.github/workflows/publish.yml` | сборка и деплой на GitHub Pages |
 
