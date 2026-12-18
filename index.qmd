@@ -98,6 +98,14 @@ Python, SQL, Power BI, A/B-тесты. 8 лет в digital и retail — изн�
       <span class="stack">scipy · статистика</span>
     </div>
   </a>
+  <a href="cases/case-05-retail-bi.html">
+    <div class="case-card">
+      <span class="kicker">Кейс 05 · BI и отчётность</span>
+      <h3>BI-панель сети магазинов: один HTML</h3>
+      <p>Операционная аналитика пяти точек: выручка, воронка, профиль недели и автопроверка качества данных — без сервера и лицензий.</p>
+      <span class="stack">HTML · JavaScript · CSV · BI</span>
+    </div>
+  </a>
 </div>
 ```
 
